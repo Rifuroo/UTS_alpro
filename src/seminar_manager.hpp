@@ -111,7 +111,9 @@ public:
             throw std::length_error("Kapasitas data peserta sudah penuh.");
         }
 
-        daftarPeserta_[jumlahData_] = peserta;
+        DataPeserta dataTersimpan = peserta;
+        dataTersimpan.setTagihan(hitungTagihan(dataTersimpan));
+        daftarPeserta_[jumlahData_] = dataTersimpan;
         ++jumlahData_;
     }
 
@@ -149,6 +151,29 @@ public:
         }
     }
 
+    bool ubahPilihanTambahan(const std::string& kode, bool pesanSertifikat,
+                             bool pesanMakan) {
+        DataPeserta* peserta = cariDataMutable(kode);
+        if (peserta == nullptr) {
+            return false;
+        }
+
+        peserta->ubahPilihanTambahan(pesanSertifikat, pesanMakan);
+        peserta->setTagihan(hitungTagihan(*peserta));
+        return true;
+    }
+
+    bool prosesPembayaran(const std::string& kode, bool sudahMembayar) {
+        DataPeserta* peserta = cariDataMutable(kode);
+        if (peserta == nullptr) {
+            return false;
+        }
+
+        peserta->setTagihan(hitungTagihan(*peserta));
+        peserta->setStatusPembayaran(sudahMembayar);
+        return true;
+    }
+
 private:
     static bool kosongAtauSpasi(const std::string& teks) {
         for (unsigned char karakter : teks) {
@@ -178,6 +203,51 @@ private:
         if (!kategoriValid(peserta.kategori())) {
             throw std::invalid_argument("Kategori peserta tidak valid.");
         }
+    }
+
+    static RincianTagihan hitungTagihan(const DataPeserta& peserta) {
+        constexpr double DISKON_EARLY_BIRD = 0.20;
+        constexpr double DISKON_KELOMPOK = 0.10;
+        constexpr double BIAYA_SERTIFIKAT = 20000.0;
+        constexpr double BIAYA_MAKAN = 35000.0;
+
+        RincianTagihan hasil;
+        switch (peserta.kategori()) {
+            case KategoriPeserta::Mahasiswa:
+                hasil.tarifDasar = 75000.0;
+                break;
+            case KategoriPeserta::Dosen:
+                hasil.tarifDasar = 125000.0;
+                break;
+            case KategoriPeserta::Umum:
+                hasil.tarifDasar = 175000.0;
+                break;
+        }
+
+        hasil.diskonEarlyBird =
+            peserta.earlyBird() ? hasil.tarifDasar * DISKON_EARLY_BIRD : 0.0;
+        const double tarifSetelahEarlyBird =
+            hasil.tarifDasar - hasil.diskonEarlyBird;
+        hasil.diskonKelompok =
+            peserta.jumlahAnggota() >= 5
+                ? tarifSetelahEarlyBird * DISKON_KELOMPOK
+                : 0.0;
+        hasil.biayaTambahan =
+            (peserta.pesanSertifikat() ? BIAYA_SERTIFIKAT : 0.0) +
+            (peserta.pesanMakan() ? BIAYA_MAKAN : 0.0);
+        hasil.totalDiskon = hasil.diskonEarlyBird + hasil.diskonKelompok;
+        hasil.totalTagihan =
+            tarifSetelahEarlyBird - hasil.diskonKelompok + hasil.biayaTambahan;
+        return hasil;
+    }
+
+    DataPeserta* cariDataMutable(const std::string& kode) {
+        for (std::size_t i = 0; i < jumlahData_; ++i) {
+            if (daftarPeserta_[i].kode() == kode) {
+                return &daftarPeserta_[i];
+            }
+        }
+        return nullptr;
     }
 
     std::array<DataPeserta, KAPASITAS> daftarPeserta_{};
