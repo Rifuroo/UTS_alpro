@@ -1,6 +1,7 @@
 #ifndef SEMINAR_MANAGER_HPP
 #define SEMINAR_MANAGER_HPP
 
+#include <algorithm>
 #include <array>
 #include <cctype>
 #include <cmath>
@@ -24,6 +25,20 @@ struct RincianTagihan {
     double biayaTambahan = 0.0;
     double totalDiskon = 0.0;
     double totalTagihan = 0.0;
+};
+
+struct Rekapitulasi {
+    std::size_t jumlahPeserta = 0;
+    std::size_t jumlahMahasiswa = 0;
+    std::size_t jumlahDosen = 0;
+    std::size_t jumlahUmum = 0;
+    std::size_t jumlahEarlyBird = 0;
+    std::size_t jumlahKelompok = 0;
+    std::size_t jumlahSertifikat = 0;
+    std::size_t jumlahMakan = 0;
+    double totalDiskon = 0.0;
+    double totalPendapatan = 0.0;
+    std::string kategoriTerbanyak = "Belum ada peserta";
 };
 
 class DataPeserta {
@@ -174,6 +189,60 @@ public:
         return true;
     }
 
+    Rekapitulasi hitungRekapitulasi() const {
+        Rekapitulasi hasil;
+        hasil.jumlahPeserta = jumlahData_;
+        if (jumlahData_ == 0) {
+            return hasil;
+        }
+
+        for (std::size_t i = 0; i < jumlahData_; ++i) {
+            const DataPeserta& peserta = daftarPeserta_[i];
+            switch (peserta.kategori()) {
+                case KategoriPeserta::Mahasiswa:
+                    ++hasil.jumlahMahasiswa;
+                    break;
+                case KategoriPeserta::Dosen:
+                    ++hasil.jumlahDosen;
+                    break;
+                case KategoriPeserta::Umum:
+                    ++hasil.jumlahUmum;
+                    break;
+            }
+            if (peserta.earlyBird()) ++hasil.jumlahEarlyBird;
+            if (peserta.jumlahAnggota() >= 5) ++hasil.jumlahKelompok;
+            if (peserta.pesanSertifikat()) ++hasil.jumlahSertifikat;
+            if (peserta.pesanMakan()) ++hasil.jumlahMakan;
+            hasil.totalDiskon += peserta.tagihan().totalDiskon;
+            hasil.totalPendapatan += peserta.tagihan().totalTagihan;
+        }
+
+        hasil.kategoriTerbanyak = evaluasiKategoriTerbanyak(
+            hasil.jumlahMahasiswa, hasil.jumlahDosen, hasil.jumlahUmum);
+        return hasil;
+    }
+
+    void tampilkanRekapitulasi(std::ostream& keluaran) const {
+        const Rekapitulasi rekap = hitungRekapitulasi();
+        if (rekap.jumlahPeserta == 0) {
+            keluaran << "Belum ada peserta; rekapitulasi belum dapat dihitung.\n";
+            return;
+        }
+
+        keluaran << "\nREKAPITULASI SEMINAR\n"
+                 << "Total peserta             : " << rekap.jumlahPeserta << '\n'
+                 << "  Mahasiswa               : " << rekap.jumlahMahasiswa << '\n'
+                 << "  Dosen                   : " << rekap.jumlahDosen << '\n'
+                 << "  Umum                    : " << rekap.jumlahUmum << '\n'
+                 << "Peserta early bird        : " << rekap.jumlahEarlyBird << '\n'
+                 << "Rombongan (>=5 anggota)   : " << rekap.jumlahKelompok << '\n'
+                 << "Pemesan sertifikat        : " << rekap.jumlahSertifikat << '\n'
+                 << "Pemesan paket makan       : " << rekap.jumlahMakan << '\n'
+                 << "Total diskon              : " << formatRupiah(rekap.totalDiskon) << '\n'
+                 << "Total pendapatan          : " << formatRupiah(rekap.totalPendapatan) << '\n'
+                 << "Kategori peserta terbanyak: " << rekap.kategoriTerbanyak << '\n';
+    }
+
 private:
     static bool kosongAtauSpasi(const std::string& teks) {
         for (unsigned char karakter : teks) {
@@ -239,6 +308,22 @@ private:
         hasil.totalTagihan =
             tarifSetelahEarlyBird - hasil.diskonKelompok + hasil.biayaTambahan;
         return hasil;
+    }
+
+    static std::string evaluasiKategoriTerbanyak(std::size_t mahasiswa,
+                                                std::size_t dosen,
+                                                std::size_t umum) {
+        const std::size_t terbanyak =
+            std::max(mahasiswa, std::max(dosen, umum));
+        std::string hasil;
+        if (mahasiswa == terbanyak) hasil = "Mahasiswa";
+        if (dosen == terbanyak) {
+            hasil += hasil.empty() ? "Dosen" : " & Dosen";
+        }
+        if (umum == terbanyak) {
+            hasil += hasil.empty() ? "Umum" : " & Umum";
+        }
+        return hasil + " (" + std::to_string(terbanyak) + " peserta)";
     }
 
     DataPeserta* cariDataMutable(const std::string& kode) {
