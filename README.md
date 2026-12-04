@@ -21,6 +21,7 @@ Program C++ untuk menghitung biaya pendaftaran seminar nasional dan merekap pend
 ```
 seminar-nasional-uts/
 ├── index.html              Beranda GitHub Pages
+├── uas.html                Dokumentasi Proyek UAS v2.0
 ├── analisis.html           Analisis Masalah
 ├── modul-a.html            Modul A
 ├── modul-b.html            Modul B
@@ -36,10 +37,14 @@ seminar-nasional-uts/
 ├── src/
 │   ├── modul_a.cpp
 │   ├── modul_b.cpp
-│   └── seminar_final.cpp
-└── docs/
-    ├── pseudocode-modul-a.txt
-    └── pseudocode-modul-b.txt
+│   ├── seminar_final.cpp
+│   ├── seminar_manager.hpp
+│   └── program_uas.cpp
+├── docs/
+│   ├── pseudocode-modul-a.txt
+│   └── pseudocode-modul-b.txt
+└── tests/
+    └── test_seminar_manager.cpp
 ```
 
 ## Cara Menjalankan Program
@@ -61,6 +66,20 @@ g++ -o modul_b src/modul_b.cpp -std=c++17
 # Jalankan
 ./modul_b
 ```
+
+### Proyek UAS v2.0 (SeminarManager)
+```bash
+# Compile dan jalankan aplikasi console
+g++ -std=c++17 -Wall -Wextra -Wpedantic src/program_uas.cpp -o program_uas
+./program_uas
+
+# Uji class pengelola
+g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_seminar_manager.cpp -o test_seminar_manager
+./test_seminar_manager
+```
+
+Dokumentasi UAS tersedia di [uas.html](uas.html). Versi UTS tetap tersedia melalui
+halaman Modul A, Modul B, dan Program Terintegrasi.
 
 ## GitHub Pages
 
