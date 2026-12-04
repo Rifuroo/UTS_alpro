@@ -10,10 +10,11 @@ using namespace seminar_uas;
 
 namespace {
 
-DataPeserta peserta(const std::string& kode, const std::string& nama,
-                    KategoriPeserta kategori, bool earlyBird, int jumlahAnggota,
-                    bool sertifikat, bool makan) {
-    return DataPeserta(kode, nama, kategori, earlyBird, jumlahAnggota,
+std::unique_ptr<Peserta> peserta(const std::string& kode, const std::string& nama,
+                                 KategoriPeserta kategori, bool earlyBird,
+                                 int jumlahAnggota, bool sertifikat,
+                                 bool makan) {
+    return buatPeserta(kode, nama, kategori, earlyBird, jumlahAnggota,
                        sertifikat, makan);
 }
 
