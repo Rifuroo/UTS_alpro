@@ -38,12 +38,14 @@ seminar-nasional-uts/
 │   ├── modul_a.cpp
 │   ├── modul_b.cpp
 │   ├── seminar_final.cpp
+│   ├── peserta.hpp
 │   ├── seminar_manager.hpp
 │   └── program_uas.cpp
 ├── docs/
 │   ├── pseudocode-modul-a.txt
 │   └── pseudocode-modul-b.txt
 └── tests/
+    ├── test_peserta.cpp
     └── test_seminar_manager.cpp
 ```
 
@@ -72,6 +74,10 @@ g++ -o modul_b src/modul_b.cpp -std=c++17
 # Compile dan jalankan aplikasi console
 g++ -std=c++17 -Wall -Wextra -Wpedantic src/program_uas.cpp -o program_uas
 ./program_uas
+
+# Uji parent/child class Peserta
+g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_peserta.cpp -o test_peserta
+./test_peserta
 
 # Uji class pengelola
 g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_seminar_manager.cpp -o test_seminar_manager
