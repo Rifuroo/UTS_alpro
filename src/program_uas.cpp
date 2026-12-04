@@ -8,8 +8,9 @@
 
 namespace {
 
-using seminar_uas::DataPeserta;
+using seminar_uas::buatPeserta;
 using seminar_uas::KategoriPeserta;
+using seminar_uas::Peserta;
 using seminar_uas::SeminarManager;
 
 class InputBerakhir : public std::runtime_error {
@@ -112,20 +113,9 @@ void cetakMenu() {
               << "8. Keluar\n";
 }
 
-void cetakDetail(const DataPeserta& peserta) {
-    std::cout << "\nKode registrasi : " << peserta.kode()
-              << "\nNama            : " << peserta.nama()
-              << "\nKategori        : " << seminar_uas::namaKategori(peserta.kategori())
-              << "\nEarly bird      : " << (peserta.earlyBird() ? "Ya" : "Tidak")
-              << "\nJumlah anggota  : " << peserta.jumlahAnggota()
-              << "\nSertifikat      : " << (peserta.pesanSertifikat() ? "Ya" : "Tidak")
-              << "\nPaket makan     : " << (peserta.pesanMakan() ? "Ya" : "Tidak")
-              << "\nStatus bayar    : " << (peserta.sudahMembayar() ? "Lunas" : "Belum lunas")
-              << "\nTotal diskon    : "
-              << seminar_uas::formatRupiah(peserta.tagihan().totalDiskon)
-              << "\nTotal tagihan   : "
-              << seminar_uas::formatRupiah(peserta.tagihan().totalTagihan)
-              << '\n';
+void cetakDetail(const Peserta& peserta) {
+    std::cout << '\n';
+    peserta.tampilkanInfo(std::cout);
 }
 
 void tambahPeserta(SeminarManager& manager) {
@@ -137,11 +127,11 @@ void tambahPeserta(SeminarManager& manager) {
         bacaBilanganPositif("Jumlah anggota kelompok (>0): ");
     const bool pesanSertifikat = bacaYaTidak("Sertifikat cetak? (Y/T): ");
     const bool pesanMakan = bacaYaTidak("Paket makan? (Y/T): ");
-    const DataPeserta peserta(kode, nama, kategori, earlyBird, jumlahAnggota,
-                              pesanSertifikat, pesanMakan);
 
     try {
-        manager.tambahData(peserta);
+        auto peserta = buatPeserta(kode, nama, kategori, earlyBird, jumlahAnggota,
+                                   pesanSertifikat, pesanMakan);
+        manager.tambahData(std::move(peserta));
         std::cout << "[OK] Peserta berhasil ditambahkan.\n";
         cetakDetail(*manager.cariData(kode));
     } catch (const std::invalid_argument& kesalahan) {
@@ -153,7 +143,7 @@ void tambahPeserta(SeminarManager& manager) {
 
 void cariPeserta(const SeminarManager& manager) {
     const std::string kode = bacaWajib("Masukkan kode registrasi: ");
-    const DataPeserta* peserta = manager.cariData(kode);
+    const Peserta* peserta = manager.cariData(kode);
     if (peserta == nullptr) {
         std::cout << "[i] Peserta dengan kode tersebut tidak ditemukan.\n";
         return;
