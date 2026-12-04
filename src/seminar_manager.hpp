@@ -3,7 +3,9 @@
 
 #include <array>
 #include <cctype>
+#include <cmath>
 #include <cstddef>
+#include <ostream>
 #include <stdexcept>
 #include <string>
 
@@ -74,6 +76,26 @@ private:
     RincianTagihan tagihan_;
 };
 
+inline std::string namaKategori(KategoriPeserta kategori) {
+    switch (kategori) {
+        case KategoriPeserta::Mahasiswa:
+            return "Mahasiswa";
+        case KategoriPeserta::Dosen:
+            return "Dosen";
+        case KategoriPeserta::Umum:
+            return "Umum";
+    }
+    throw std::invalid_argument("Kategori peserta tidak valid.");
+}
+
+inline std::string formatRupiah(double nilai) {
+    std::string hasil = std::to_string(static_cast<long long>(std::llround(nilai)));
+    for (int posisi = static_cast<int>(hasil.size()) - 3; posisi > 0; posisi -= 3) {
+        hasil.insert(static_cast<std::size_t>(posisi), ".");
+    }
+    return "Rp" + hasil;
+}
+
 class SeminarManager {
 public:
     static constexpr std::size_t KAPASITAS = 50;
@@ -100,6 +122,31 @@ public:
             throw std::out_of_range("Indeks peserta berada di luar data yang tersedia.");
         }
         return daftarPeserta_[indeks];
+    }
+
+    const DataPeserta* cariData(const std::string& kode) const {
+        for (std::size_t i = 0; i < jumlahData_; ++i) {
+            if (daftarPeserta_[i].kode() == kode) {
+                return &daftarPeserta_[i];
+            }
+        }
+        return nullptr;
+    }
+
+    void tampilkanSemua(std::ostream& keluaran) const {
+        if (jumlahData_ == 0) {
+            keluaran << "Belum ada data peserta.\n";
+            return;
+        }
+
+        keluaran << "\nDAFTAR PESERTA SEMINAR\n";
+        for (std::size_t i = 0; i < jumlahData_; ++i) {
+            const DataPeserta& peserta = daftarPeserta_[i];
+            keluaran << i + 1 << ". " << peserta.kode() << " | " << peserta.nama()
+                     << " | " << namaKategori(peserta.kategori()) << " | "
+                     << formatRupiah(peserta.tagihan().totalTagihan) << " | "
+                     << (peserta.sudahMembayar() ? "Lunas" : "Belum lunas") << '\n';
+        }
     }
 
 private:
