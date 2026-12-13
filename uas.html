@@ -56,16 +56,12 @@
     <section id="ruang-lingkup">
       <h2>Ruang Lingkup dan Pembagian Tanggung Jawab</h2>
       <div class="card">
-        <p><strong>Penanggung jawab pekerjaan ini:</strong> Praysilia Sifra Paradisa · NIM 322610010
-          (anggota kedua).</p>
-        <p style="margin-top:10px;">Fokus implementasi: class pengelola, array of objects, menu, pencarian,
-          perubahan data, rekapitulasi, dan pengujian manager, sesuai bagian 3 dokumen Proyek UAS.</p>
-        <div class="callout callout-info" style="margin-top:14px;">
-          <span>Halaman ini hanya mendokumentasikan pekerjaan anggota kedua. Parent/child class peserta dan
-            refactoring bersama belum termasuk dalam implementasi ini. Class diagram, refactoring, integrasi,
-            pengujian akhir, dokumentasi, dan presentasi merupakan pekerjaan bersama pada tahap berikutnya.
-            Pembagian tugas bukan pembatas tanggung jawab akademik.</span>
-        </div>
+        <p><strong>Anggota Pertama:</strong> Riflo Ahmad Nendriansyah · NIM 322610018 —
+          parent/child class (<code>Peserta</code>, <code>PesertaMahasiswa</code>, <code>PesertaDosen</code>,
+          <code>PesertaUmum</code>), proses perhitungan, percabangan, validasi, dan pengujian class.</p>
+        <p style="margin-top:8px;"><strong>Anggota Kedua:</strong> Praysilia Sifra Paradisa · NIM 322610010 —
+          class pengelola (<code>SeminarManager</code>), array of objects, menu, pencarian, perubahan data,
+          rekapitulasi, dan pengujian integrasi.</p>
       </div>
 
       <h3>Perubahan dari Versi UTS</h3>
@@ -102,8 +98,13 @@
           <span class="code-lang">RANCANGAN CLASS</span>
           <span class="code-filename">src/seminar_manager.hpp</span>
         </div>
-        <pre><code>SeminarManager
-  - daftarPeserta_[50] : DataPeserta
+        <pre><code>Peserta (Parent Class)
+  +-- PesertaMahasiswa  (TARIF_DASAR = Rp75.000, asalKampus_)
+  +-- PesertaDosen      (TARIF_DASAR = Rp125.000, institusi_)
+  \-- PesertaUmum       (TARIF_DASAR = Rp175.000, profesi_)
+
+SeminarManager
+  - daftarPeserta_[50] : unique_ptr&lt;Peserta&gt;
   - jumlahData_ : size_t
   + tambahData(peserta)
   + tampilkanSemua(output)
@@ -111,17 +112,12 @@
   + ubahPilihanTambahan(kode, sertifikat, makan)
   + prosesPembayaran(kode, status)
   + hitungRekapitulasi()
-  + tampilkanRekapitulasi(output)
-
-SeminarManager memiliki array object DataPeserta</code></pre>
+  + tampilkanRekapitulasi(output)</code></pre>
       </div>
-      <p>Data peserta menjadi object record yang dikelola manager. Atribut mencakup kode registrasi, nama,
-        kategori, status early bird, jumlah anggota, pilihan layanan, status pembayaran, dan rincian tagihan.
-        Operasi pencarian menggunakan pencarian linear berdasarkan kode.</p>
-      <div class="callout callout-warn">
-        <span>Class peserta pada tahap ini belum memiliki inheritance. Sesuai spesifikasi UAS, hierarki
-          parent/child perlu ditambahkan dan diintegrasikan sebelum versi final.</span>
-      </div>
+      <p>Parent class <code>Peserta</code> menyimpan atribut bersama (kode registrasi, nama, status early bird,
+        jumlah anggota, pilihan sertifikat dan makan, status pembayaran, serta rincian tagihan), proses perhitungan
+        <code>hitungTagihan()</code>, percabangan diskon, dan validasi input. Ketiga child class mewarisi
+        <code>Peserta</code> dengan tarif dasar dan atribut khusus masing-masing.</p>
     </section>
 
     <section id="array">
@@ -200,10 +196,15 @@ SeminarManager memiliki array object DataPeserta</code></pre>
         <pre><code>g++ -std=c++17 -Wall -Wextra -Wpedantic src/program_uas.cpp -o program_uas
 ./program_uas
 
+g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_peserta.cpp -o test_peserta
+./test_peserta
+
 g++ -std=c++17 -Wall -Wextra -Wpedantic tests/test_seminar_manager.cpp -o test_seminar_manager
 ./test_seminar_manager</code></pre>
-        <p style="margin-top:10px;">Source: <a href="src/seminar_manager.hpp"><code>src/seminar_manager.hpp</code></a>,
-          <a href="src/program_uas.cpp"><code>src/program_uas.cpp</code></a>, dan
+        <p style="margin-top:10px;">Source: <a href="src/peserta.hpp"><code>src/peserta.hpp</code></a>,
+          <a href="src/seminar_manager.hpp"><code>src/seminar_manager.hpp</code></a>,
+          <a href="src/program_uas.cpp"><code>src/program_uas.cpp</code></a>,
+          <a href="tests/test_peserta.cpp"><code>tests/test_peserta.cpp</code></a>, dan
           <a href="tests/test_seminar_manager.cpp"><code>tests/test_seminar_manager.cpp</code></a>.</p>
       </div>
     </section>
