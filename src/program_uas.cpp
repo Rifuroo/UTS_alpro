@@ -101,15 +101,15 @@ KategoriPeserta bacaKategori() {
 
 void cetakMenu() {
     std::cout << "\n========================================\n"
-              << " SISTEM MANAJEMEN PENDAFTARAN SEMINAR\n"
+              << " SISTEM MANAJEMEN PENDAFTARAN SEMINAR V2.0\n"
               << "========================================\n"
-              << "1. Tambahkan peserta\n"
-              << "2. Tampilkan seluruh peserta\n"
-              << "3. Cari peserta\n"
-              << "4. Ubah pilihan sertifikat/makan\n"
-              << "5. Proses pembayaran / hitung ulang\n"
-              << "6. Tampilkan rekapitulasi\n"
-              << "7. Informasi aplikasi\n"
+              << "1. Tambahkan Data\n"
+              << "2. Tampilkan Seluruh Data\n"
+              << "3. Cari Data\n"
+              << "4. Ubah Data\n"
+              << "5. Proses atau Hitung Data\n"
+              << "6. Tampilkan Rekapitulasi\n"
+              << "7. Informasi Aplikasi\n"
               << "8. Keluar\n";
 }
 
